@@ -1,0 +1,28 @@
+name: Canlı siteyi kontrol et
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/canli-kontrol.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sayfalar, sertifika ve sürüm
+        run: |
+          A=aryolas.com.tr
+          if ! timeout 12 bash -c "</dev/tcp/$A/443"; then echo "ULASILAMADI: hosting bu GitHub adresini yanıtlamıyor, yeniden çalıştırın"; exit 0; fi
+          echo "HTTP:  $(curl -sS -m 20 -o /dev/null -w '%{http_code} %{redirect_url}' http://$A/ 2>&1)"
+          echo "HTTPS: $(curl -sS -m 20 -o /dev/null -w '%{http_code}' https://$A/ 2>&1 | head -1)"
+          echo "WWW:   $(curl -sSk -m 20 -o /dev/null -w '%{http_code} %{redirect_url}' https://www.$A/ 2>&1)"
+          timeout 15 openssl s_client -connect $A:443 -servername $A </dev/null 2>/dev/null | openssl x509 -noout -issuer -enddate -ext subjectAltName || true
+          echo "Başlık: $(curl -skL -m 20 https://$A/ | grep -io '<title>[^<]*' | head -1)"
+          for s in edremit-zeytinyagi/ naturel-sizma-zeytinyagi/ sitemap.xml robots.txt img/giris-1400.webp olmayan-sayfa; do echo "$s $(curl -skL -m 20 -o /dev/null -w '%{http_code} %{content_type}' https://$A/$s)"; done
+          curl -s https://raw.githubusercontent.com/$GITHUB_REPOSITORY/yayin/index.html | sha256sum | cut -c1-16 | sed 's/^/GitHub: /'
+          curl -skL -m 20 https://$A/ | sha256sum | cut -c1-16 | sed 's/^/Canlı:  /'
