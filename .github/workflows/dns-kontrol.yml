@@ -24,3 +24,6 @@ jobs:
           for ad in $A.$A google-site-verification.$A www.$A @.$A; do dig +short +time=4 +tries=1 TXT "$ad" @ns1.guzelhosting.com | sed "s/^/SONUC yanlis yer ($ad): /"; done
           dig +short TXT $A @8.8.8.8 | sed 's/^/SONUC Google DNS: /'
           dig +short MX $A @8.8.8.8 | sed 's/^/SONUC MX: /'
+          dig +short TXT default._domainkey.$A @8.8.8.8 | cut -c1-60 | sed 's/^/SONUC DKIM: /'
+          dig +short TXT _dmarc.$A @8.8.8.8 | sed 's/^/SONUC DMARC: /'
+          for p in 993 465; do timeout 8 openssl s_client -connect mail.$A:$p -servername mail.$A -verify_hostname mail.$A </dev/null 2>/dev/null | grep -m1 'Verify return code' | sed "s/^/SONUC mail port $p: /" || echo "SONUC mail port $p: baglanamadi"; done
