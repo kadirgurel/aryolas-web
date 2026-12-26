@@ -7,9 +7,9 @@
 
 GitHub'ın hosting'e bağlanması gerekmez; hosting şifresi hiçbir yerde saklanmaz. `yayin` dalını elle değiştirmeyin. Eski haline dönmek için `main` üzerindeki commit'i geri alın (revert).
 
-### İlk kurulum (cPanel)
-1. Dosya Yöneticisi'nde `public_html` DIŞINDA, ana dizinde `aryolas` klasörü açın ve `hosting/guncelle.php` dosyasını oraya koyun.
-2. Cron İşleri'nde "Beş dakikada bir" seçip komutu yazın: `php /home/KULLANICI/aryolas/guncelle.php`
+### İlk kurulum (Güzel Hosting, gcPanel)
+1. Dosyalar > Dosya Yöneticisi: `public_html` DIŞINDA, ana dizinde `aryolas` klasörü açın ve `hosting/guncelle.php` dosyasını oraya koyun.
+2. Gelişmiş > Cron İşleri: beş dakikada bir seçin, komut: `/usr/local/bin/php /home/aryolasc/aryolas/guncelle.php`
 3. Depo özel ise aynı klasöre `anahtar.txt` koyun. İçinde yalnızca bu depoyu okuyabilen (Contents: Read-only) bir GitHub fine-grained token olmalı. Depo herkese açıksa gerekmez.
 
 ## Elle yükleme (yedek yol)
@@ -23,7 +23,7 @@ GitHub'ın hosting'e bağlanması gerekmez; hosting şifresi hiçbir yerde sakla
 
 1. Kök dizindeki mevcut dosyaları yedekleyin. Hosting'in varsayılan `index` dosyasını silin.
 2. Zip dosyasını kök dizine yükleyip orada açın, sonra zip'i silin.
-3. SSL sertifikasını etkinleştirin. Çalıştığını gördükten sonra panelden HTTPS yönlendirmesini açın.
+3. Güvenlik > Lets Encrypt SSL ile sertifikayı kurun. Sonra Alan Adları > Alan Adları'nda "HTTPS'ye Zorla Yönlendirme" anahtarını açın.
 4. Alan adı başka bir sunucuyu gösteriyorsa yalnızca A veya CNAME kayıtlarını değiştirin. MX ve TXT kayıtlarına dokunmayın, yoksa info@ e-postası durabilir.
 5. Google Search Console ve Bing Webmaster Tools'a alan adını ekleyip `sitemap.xml` adresini gönderin.
 
