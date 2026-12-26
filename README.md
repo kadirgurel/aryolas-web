@@ -8,16 +8,7 @@ Durumu deponun **Actions** sekmesinden izleyin. Eski haline dönmek için ilgili
 Hosting'deki dosyaları elle değiştirmeyin; dosya bir sonraki değişiminde üzerine yazılır.
 
 ### İlk kurulum
-Depoda Settings > Secrets and variables > Actions:
-
-| Tür | Ad | Değer |
-| --- | --- | --- |
-| Secret | `FTP_SUNUCU` | Hosting'in FTP sunucu adı (IP değil) |
-| Secret | `FTP_KULLANICI` | Yalnızca web kök dizinine yetkili FTP hesabı |
-| Secret | `FTP_SIFRE` | O hesabın şifresi |
-| Variable | `FTP_KLASOR` | FTP hesabı doğrudan web kök dizinine açılıyorsa `./`, ana dizine açılıyorsa `public_html/` |
-
-Sertifika hatası alırsanız `FTP_SUNUCU` olarak alan adı yerine hosting'in verdiği sunucu adını yazın.
+FTP sunucusu ve kullanıcı adı `.github/workflows/yayinla.yml` içinde yazılı. Tek gizli bilgi şifredir: Settings > Secrets and variables > Actions altında `FTP_SIFRE` adıyla durur. FTP hesabı yalnızca `public_html` klasörüne yetkilidir.
 
 ## Elle yükleme (yedek yol)
 `python3 olustur.py` çalıştırın, `yayin/` klasörünün içindekileri zip'leyin ve web kök dizininde açın.

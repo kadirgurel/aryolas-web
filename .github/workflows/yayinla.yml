@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      FTP_SUNUCU: ${{ secrets.FTP_SUNUCU }}
-      FTP_KLASOR: ${{ vars.FTP_KLASOR }}
+      FTP_SUNUCU: ftp.aryolas.com.tr
+      FTP_KULLANICI: yayin@aryolas.com.tr
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
@@ -28,11 +28,20 @@ jobs:
       - name: Denetle
         run: python3 kontrol.py
 
-      - name: Hosting bilgileri girilmiş mi
-        id: bilgi
+      - name: FTP sunucusunun sertifikasını göster
+        continue-on-error: true
         run: |
-          if [ -z "$FTP_SUNUCU" ] || [ -z "$FTP_KLASOR" ]; then
-            echo "::notice::Hosting bilgileri henüz girilmedi. Site üretildi ama yüklenmedi."
+          timeout 30 openssl s_client -starttls ftp -connect "$FTP_SUNUCU:21" -servername "$FTP_SUNUCU" -verify_hostname "$FTP_SUNUCU" </dev/null > s.txt 2>&1 || true
+          grep -E "Verif|CONNECTED|errno|refused" s.txt | sort -u
+          openssl x509 -in s.txt -noout -subject -issuer -enddate -ext subjectAltName
+
+      - name: FTP şifresi girilmiş mi
+        id: bilgi
+        env:
+          FTP_SIFRE: ${{ secrets.FTP_SIFRE }}
+        run: |
+          if [ -z "$FTP_SIFRE" ]; then
+            echo "::notice::FTP_SIFRE henüz girilmedi. Site üretildi ama yüklenmedi."
             echo "hazir=false" >> "$GITHUB_OUTPUT"
           else
             echo "hazir=true" >> "$GITHUB_OUTPUT"
@@ -42,10 +51,10 @@ jobs:
         if: steps.bilgi.outputs.hazir == 'true'
         uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
         with:
-          server: ${{ secrets.FTP_SUNUCU }}
-          username: ${{ secrets.FTP_KULLANICI }}
+          server: ${{ env.FTP_SUNUCU }}
+          username: ${{ env.FTP_KULLANICI }}
           password: ${{ secrets.FTP_SIFRE }}
           protocol: ftps
           security: strict
           local-dir: ./yayin/
-          server-dir: ${{ vars.FTP_KLASOR }}
+          server-dir: ./
