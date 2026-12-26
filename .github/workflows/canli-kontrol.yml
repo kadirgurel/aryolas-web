@@ -26,3 +26,5 @@ jobs:
           for s in edremit-zeytinyagi/ naturel-sizma-zeytinyagi/ sitemap.xml robots.txt img/giris-1400.webp olmayan-sayfa; do echo "$s $(curl -skL -m 20 -o /dev/null -w '%{http_code} %{content_type}' https://$A/$s)"; done
           curl -s https://raw.githubusercontent.com/$GITHUB_REPOSITORY/yayin/index.html | sha256sum | cut -c1-16 | sed 's/^/GitHub: /'
           curl -skL -m 20 https://$A/ | sha256sum | cut -c1-16 | sed 's/^/Canlı:  /'
+          curl -s https://raw.githubusercontent.com/$GITHUB_REPOSITORY/yayin/stil.css | sha256sum | cut -c1-16 | sed "s/^/Stil GitHub: /"
+          curl -skL -m 20 https://$A/stil.css | sha256sum | cut -c1-16 | sed "s/^/Stil canlı:  /"
