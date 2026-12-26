@@ -135,3 +135,4 @@ footer.alt{background:var(--or2);padding:clamp(64px,7vw,110px) var(--g) 34px;bor
 @media(min-width:821px) and (max-width:1180px){.uc-i li{font-size:15px;gap:9px}.uc-i svg{width:28px;height:30px}}
 @media(min-width:1760px){.giris picture img{object-position:100% 38%}.ust .ic,.giris .m>div,.uc-i ul{max-width:none}.giris h1{font-size:clamp(86px,5.2vw,128px)}.giris .slo{width:27vw}.giris .m{padding-top:clamp(150px,11vw,240px)}}
 @media(min-width:821px) and (max-width:920px){.uc-i li{font-size:14px;gap:7px}.uc-i ul{gap:11px}.uc-i li+li{padding-left:11px}.uc-i svg{width:23px;height:25px}}
+@media(min-width:1021px) and (max-width:1240px){.ust .logo{transform:translateX(-44px)}}
