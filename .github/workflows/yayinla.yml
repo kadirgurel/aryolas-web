@@ -34,9 +34,20 @@ jobs:
           for ad in aryolas.com.tr "$FTP_SUNUCU"; do echo "$ad -> $(dig +short A "$ad" | tr '\n' ' ')"; done
           echo "Ad sunucuları: $(dig +short NS aryolas.com.tr | tr '\n' ' ')"
           for kapi in 21 443 2083; do timeout 12 bash -c "</dev/tcp/$FTP_SUNUCU/$kapi" 2>/dev/null && echo "kapı $kapi açık" || echo "kapı $kapi kapalı veya yanıtsız"; done
-          timeout 25 openssl s_client -starttls ftp -connect "$FTP_SUNUCU:21" -servername "$FTP_SUNUCU" -verify_hostname "$FTP_SUNUCU" </dev/null > s.txt 2>&1 || true
-          grep -E "Verif|errno|refused|error" s.txt | sort -u || true
-          openssl x509 -in s.txt -noout -subject -issuer -enddate -ext subjectAltName || true
+          python3 - <<'PY'
+          import os, ssl, ftplib, socket
+          ad = os.environ['FTP_SUNUCU']
+          for kati in (True, False):
+              b = ssl.create_default_context()
+              if not kati: b.check_hostname = False; b.verify_mode = ssl.CERT_NONE
+              try:
+                  f = ftplib.FTP_TLS(context=b, timeout=25); print('karşılama:', f.connect(ad, 21).splitlines()[0]); f.auth()
+                  print('FTPS', 'sertifika geçerli' if kati else 'şifreli ama sertifika doğrulanmadı', f.sock.version())
+                  k = f.sock.getpeercert(True); open('k.der', 'wb').write(k); f.close(); break
+              except Exception as h: print('FTPS', 'sıkı' if kati else 'gevşek', type(h).__name__, h)
+          PY
+          [ -s k.der ] && openssl x509 -inform der -in k.der -noout -subject -issuer -enddate -ext subjectAltName
+          curl -sSI --max-time 15 https://aryolas.com.tr/ | head -8 || true
 
       - name: FTP şifresi girilmiş mi
         id: bilgi
