@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: yayin
@@ -15,12 +15,11 @@ concurrency:
 jobs:
   yayinla:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      FTP_SUNUCU: ftp.aryolas.com.tr
-      FTP_KULLANICI: yayin@aryolas.com.tr
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Siteyi üret
         run: python3 olustur.py
@@ -28,51 +27,16 @@ jobs:
       - name: Denetle
         run: python3 kontrol.py
 
-      - name: Sunucuya ulaşılıyor mu
-        continue-on-error: true
-        run: |
-          for ad in aryolas.com.tr "$FTP_SUNUCU"; do echo "$ad -> $(dig +short A "$ad" | tr '\n' ' ')"; done
-          echo "Ad sunucuları: $(dig +short NS aryolas.com.tr | tr '\n' ' ')"
-          for kapi in 21 443 2083; do timeout 12 bash -c "</dev/tcp/$FTP_SUNUCU/$kapi" 2>/dev/null && echo "kapı $kapi açık" || echo "kapı $kapi kapalı veya yanıtsız"; done
-          python3 - <<'PY'
-          import os, ssl, ftplib, socket
-          ad = os.environ['FTP_SUNUCU']
-          for kati in (True, False):
-              b = ssl.create_default_context()
-              if not kati: b.check_hostname = False; b.verify_mode = ssl.CERT_NONE
-              try:
-                  f = ftplib.FTP_TLS(context=b, timeout=25); print('karşılama:', f.connect(ad, 21).splitlines()[0]); f.auth()
-                  print('FTPS', 'sertifika geçerli' if kati else 'şifreli ama sertifika doğrulanmadı', f.sock.version())
-                  k = f.sock.getpeercert(True); open('k.der', 'wb').write(k); f.close(); break
-              except Exception as h: print('FTPS', 'sıkı' if kati else 'gevşek', type(h).__name__, h)
-          PY
-          [ -s k.der ] && openssl x509 -inform der -in k.der -noout -subject -issuer -enddate -ext subjectAltName
-          for kapi in 22 990 2222; do timeout 10 bash -c "</dev/tcp/$FTP_SUNUCU/$kapi" 2>/dev/null && echo "kapı $kapi açık" || echo "kapı $kapi kapalı"; done
-          timeout 8 bash -c "exec 3<>/dev/tcp/$FTP_SUNUCU/22; head -1 <&3" 2>/dev/null | sed 's/^/SSH: /' || true
-          for kapi in 443 2083; do echo "== TLS $kapi"; timeout 15 openssl s_client -connect "$FTP_SUNUCU:$kapi" -servername aryolas.com.tr </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate -ext subjectAltName || true; done
-          curl -sSIk --max-time 15 https://aryolas.com.tr/ | head -6 || true
-          curl -sk --max-time 15 https://aryolas.com.tr/ | grep -io '<title>[^<]*' | head -1 || true
-
-      - name: FTP şifresi girilmiş mi
-        id: bilgi
+      - name: Hazır siteyi yayin dalına yaz
         env:
-          FTP_SIFRE: ${{ secrets.FTP_SIFRE }}
+          ANAHTAR: ${{ github.token }}
         run: |
-          if [ -z "$FTP_SIFRE" ]; then
-            echo "::notice::FTP_SIFRE henüz girilmedi. Site üretildi ama yüklenmedi."
-            echo "hazir=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "hazir=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Hosting'e yükle
-        if: steps.bilgi.outputs.hazir == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
-        with:
-          server: ${{ env.FTP_SUNUCU }}
-          username: ${{ env.FTP_KULLANICI }}
-          password: ${{ secrets.FTP_SIFRE }}
-          protocol: ftps
-          security: strict
-          local-dir: ./yayin/
-          server-dir: ./
+          python3 surum.py
+          BICIM=$(git rev-parse --show-object-format)
+          cd yayin
+          git init -q --object-format="$BICIM" -b yayin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Yayın: ${GITHUB_SHA:0:12}"
+          git push -qf "https://x-access-token:${ANAHTAR}@github.com/${GITHUB_REPOSITORY}" yayin

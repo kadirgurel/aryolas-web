@@ -153,12 +153,6 @@ RewriteCond %{{HTTP_HOST}} ^www\\.{alan}$ [NC]
 RewriteRule ^(.*)$ {D}/$1 [R=301,L]
 </IfModule>
 
-<IfModule mod_authz_core.c>
-<Files ".ftp-deploy-sync-state.json">
-Require all denied
-</Files>
-</IfModule>
-
 <IfModule mod_mime.c>
 AddType image/webp .webp
 AddType image/svg+xml .svg

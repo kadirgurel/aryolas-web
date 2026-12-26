@@ -1,14 +1,16 @@
 # Aryolas web sitesi
 
 ## Değişiklik nasıl yayına girer
-`main` dalına gönderilen her değişiklik GitHub Actions ile siteyi yeniden üretir, denetler ve FTPS ile hosting'e yükler. Yalnızca değişen dosyalar gider. Denetim hata bulursa yükleme durur, canlı site olduğu gibi kalır.
+1. `main` dalına gönderilen her değişiklikte GitHub Actions siteyi üretir ve denetler.
+2. Denetim temizse hazır site `yayin` dalına yazılır. Hata varsa `yayin` değişmez, canlı site olduğu gibi kalır.
+3. Hosting'deki `guncelle.php` beş dakikada bir `yayin` dalına bakar, yalnızca değişen dosyaları indirir, özetlerini doğrular ve `public_html` içine koyar.
 
-Durumu deponun **Actions** sekmesinden izleyin. Eski haline dönmek için ilgili commit'i geri alın (revert); site kendiliğinden eski haline döner.
+GitHub'ın hosting'e bağlanması gerekmez; hosting şifresi hiçbir yerde saklanmaz. `yayin` dalını elle değiştirmeyin. Eski haline dönmek için `main` üzerindeki commit'i geri alın (revert).
 
-Hosting'deki dosyaları elle değiştirmeyin; dosya bir sonraki değişiminde üzerine yazılır.
-
-### İlk kurulum
-FTP sunucusu ve kullanıcı adı `.github/workflows/yayinla.yml` içinde yazılı. Tek gizli bilgi şifredir: Settings > Secrets and variables > Actions altında `FTP_SIFRE` adıyla durur. FTP hesabı yalnızca `public_html` klasörüne yetkilidir.
+### İlk kurulum (cPanel)
+1. Dosya Yöneticisi'nde `public_html` DIŞINDA, ana dizinde `aryolas` klasörü açın ve `hosting/guncelle.php` dosyasını oraya koyun.
+2. Cron İşleri'nde "Beş dakikada bir" seçip komutu yazın: `php /home/KULLANICI/aryolas/guncelle.php`
+3. Depo özel ise aynı klasöre `anahtar.txt` koyun. İçinde yalnızca bu depoyu okuyabilen (Contents: Read-only) bir GitHub fine-grained token olmalı. Depo herkese açıksa gerekmez.
 
 ## Elle yükleme (yedek yol)
 `python3 olustur.py` çalıştırın, `yayin/` klasörünün içindekileri zip'leyin ve web kök dizininde açın.
