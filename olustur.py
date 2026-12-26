@@ -153,6 +153,9 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# Bu site calisan kod icermez: gizli dosyalar ve betikler hic acilmaz.
+RewriteRule (^|/)\\.(?!well-known(/|$)) - [F]
+RewriteRule \\.(php[0-9]?|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp|sql|bak|old|log|ini|zip|tar|gz)(/|\\.|$) - [F,NC]
 RewriteCond %{{HTTPS}} =on
 RewriteCond %{{HTTP_HOST}} ^www\\.{alan}$ [NC]
 RewriteRule ^(.*)$ {D}/$1 [R=301,L]
@@ -181,21 +184,11 @@ AddOutputFilterByType DEFLATE text/html text/css application/javascript image/sv
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
-Header set X-Frame-Options "SAMEORIGIN"
+Header set X-Frame-Options "DENY"
+Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+Header set Strict-Transport-Security "max-age=15552000"
+Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
 </IfModule>
-''','utf-8')
-    (CIK/'web.config').write_text('''<?xml version="1.0" encoding="UTF-8"?>
-<configuration>
-  <system.webServer>
-    <defaultDocument><files><clear /><add value="index.html" /></files></defaultDocument>
-    <staticContent>
-      <remove fileExtension=".webp" /><mimeMap fileExtension=".webp" mimeType="image/webp" />
-      <remove fileExtension=".woff2" /><mimeMap fileExtension=".woff2" mimeType="font/woff2" />
-      <remove fileExtension=".svg" /><mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
-    </staticContent>
-    <httpErrors errorMode="Custom"><remove statusCode="404" /><error statusCode="404" path="404.html" responseMode="File" /></httpErrors>
-  </system.webServer>
-</configuration>
 ''','utf-8')
 print(f'{CIK.name}/ hazır: {len([k for k in S if k!="404"])} sayfa.')
 if not ON:

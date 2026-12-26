@@ -9,7 +9,7 @@ GitHub'ın hosting'e bağlanması gerekmez; hosting şifresi hiçbir yerde sakla
 
 ### İlk kurulum (Güzel Hosting, gcPanel)
 1. Dosyalar > Dosya Yöneticisi: `public_html` DIŞINDA, ana dizinde `aryolas` klasörü açın ve `hosting/guncelle.php` dosyasını oraya koyun.
-2. Gelişmiş > Cron İşleri: beş dakikada bir seçin, komut: `/usr/local/bin/php /home/aryolasc/aryolas/guncelle.php`
+2. Gelişmiş > Cron İşleri: beş dakikada bir seçin, komut: `/usr/local/bin/php /home/KULLANICI/aryolas/guncelle.php`
 3. Depo özel ise aynı klasöre `anahtar.txt` koyun. İçinde yalnızca bu depoyu okuyabilen (Contents: Read-only) bir GitHub fine-grained token olmalı. Depo herkese açıksa gerekmez.
 
 ## Elle yükleme (yedek yol)
@@ -27,7 +27,7 @@ GitHub'ın hosting'e bağlanması gerekmez; hosting şifresi hiçbir yerde sakla
 4. Alan adı başka bir sunucuyu gösteriyorsa yalnızca A veya CNAME kayıtlarını değiştirin. MX ve TXT kayıtlarına dokunmayın, yoksa info@ e-postası durabilir.
 5. Google Search Console ve Bing Webmaster Tools'a alan adını ekleyip `sitemap.xml` adresini gönderin.
 
-`.htaccess` Linux, `web.config` Windows sunucu içindir. İkisi bir arada durabilir.
+`.htaccess` güvenlik başlıklarını ve engelleri de taşır. Dışarıdan bir servis (Analytics, harita, video) eklenecekse önce `olustur.py` içindeki Content-Security-Policy satırına izin verin.
 
 Bilgisayarda denemek için: `python3 -m http.server 8000 -d yayin` ve http://localhost:8000
 
