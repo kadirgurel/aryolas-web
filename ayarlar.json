@@ -1,0 +1,77 @@
+{
+  "_aciklama": "Sitedeki değişken bilgiler burada. Değiştirip 'python3 olustur.py' çalıştırın.",
+  "yayinda": true,
+  "marka": "Aryolas",
+  "slogan": "Edremit Körfezi'nin Esintisiyle Soframıza",
+  "alan_adi": "https://aryolas.com.tr",
+  "guncelleme": "2026-12-26",
+  "whatsapp": "905511633002",
+  "telefon": "0551 163 30 02",
+  "eposta": "info@aryolas.com.tr",
+  "adres": "Edremit, Balıkesir",
+  "unvan": "Aryolas Zeytinyağları",
+  "isletme_kayit_no": "",
+  "sosyal": [],
+  "google_dogrulama": "",
+  "urunler": [
+    {
+      "id": "y500",
+      "grup": "yag",
+      "ad": "Erken hasat natürel sızma zeytinyağı",
+      "kisa": "Erken hasat zeytinyağı",
+      "olcu": "500 ml",
+      "fiyat": "",
+      "kime": "Sofrada duran, salataya ve kahvaltıya çiğ kullanılan şişe. Az yağ tüketen evler için de yeterli."
+    },
+    {
+      "id": "y1",
+      "grup": "yag",
+      "ad": "Erken hasat natürel sızma zeytinyağı",
+      "kisa": "Erken hasat zeytinyağı",
+      "olcu": "1 litre",
+      "fiyat": "",
+      "kime": "Hem çiğ hem pişmiş kullanan bir iki kişilik evler için dengeli başlangıç."
+    },
+    {
+      "id": "y2",
+      "grup": "yag",
+      "ad": "Erken hasat natürel sızma zeytinyağı",
+      "kisa": "Erken hasat zeytinyağı",
+      "olcu": "2 litre",
+      "fiyat": "",
+      "kime": "Haftada birkaç gün zeytinyağlı pişiren evler için."
+    },
+    {
+      "id": "y5",
+      "grup": "yag",
+      "ad": "Erken hasat natürel sızma zeytinyağı",
+      "kisa": "Erken hasat zeytinyağı",
+      "olcu": "5 litre",
+      "fiyat": "",
+      "kime": "Her gün zeytinyağıyla pişen aile mutfağı için. Açınca koyu renkli küçük şişelere bölün."
+    },
+    {
+      "id": "y10",
+      "grup": "yag",
+      "ad": "Erken hasat natürel sızma zeytinyağı",
+      "kisa": "Erken hasat zeytinyağı",
+      "olcu": "10 litre",
+      "fiyat": "",
+      "kime": "Kalabalık evler ve toplu mutfaklar için. Kullanmadığınız kısmı ağzına kadar dolu ve kapalı saklayın."
+    },
+    {
+      "id": "numune",
+      "ad": "Erken hasat zeytinyağı, tadım numunesi",
+      "kisa": "Tadım numunesi",
+      "olcu": "100 ml",
+      "fiyat": ""
+    },
+    {
+      "id": "sabun",
+      "ad": "Doğal zeytinyağlı sabun",
+      "kisa": "Zeytinyağlı sabun",
+      "olcu": "200 g",
+      "fiyat": ""
+    }
+  ]
+}

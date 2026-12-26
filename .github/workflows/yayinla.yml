@@ -1,0 +1,51 @@
+name: Yayınla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FTP_SUNUCU: ${{ secrets.FTP_SUNUCU }}
+      FTP_KLASOR: ${{ vars.FTP_KLASOR }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Siteyi üret
+        run: python3 olustur.py
+
+      - name: Denetle
+        run: python3 kontrol.py
+
+      - name: Hosting bilgileri girilmiş mi
+        id: bilgi
+        run: |
+          if [ -z "$FTP_SUNUCU" ] || [ -z "$FTP_KLASOR" ]; then
+            echo "::notice::Hosting bilgileri henüz girilmedi. Site üretildi ama yüklenmedi."
+            echo "hazir=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "hazir=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Hosting'e yükle
+        if: steps.bilgi.outputs.hazir == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SUNUCU }}
+          username: ${{ secrets.FTP_KULLANICI }}
+          password: ${{ secrets.FTP_SIFRE }}
+          protocol: ftps
+          security: strict
+          local-dir: ./yayin/
+          server-dir: ${{ vars.FTP_KLASOR }}
