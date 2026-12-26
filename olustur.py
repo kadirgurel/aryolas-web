@@ -136,8 +136,13 @@ if ON:
 .sf[hidden]{{display:none}}</style></head><body>{sembol(g)}{g}<script>{JS.replace('ROTA',rota)}</script></body></html>''','utf-8')
 else:
     S['404']=dict(title=f'Sayfa bulunamadı | {M}',desc='Aradığınız sayfa yok.',ld=[],body=tepe([AS],'Bu sayfa yok.','Adres değişmiş olabilir. <a href="/">Ana sayfaya</a> dönün veya <a href="/rehber/">rehbere</a> göz atın.'))
-    for k,v in S.items(): f=CIK/('404.html' if k=='404' else (f'{k}/index.html' if k else 'index.html')); f.parent.mkdir(exist_ok=True); f.write_text(sayfa(k,v),'utf-8')
-    (CIK/'stil.css').write_text(css.replace('FONT/','/font/').replace('IMG/','/img/'),'utf-8'); (CIK/'site.js').write_text(JS.replace('ROTA',''),'utf-8'); shutil.copy(K/'kaynak/favicon.svg',CIK/'favicon.svg')
+    (CIK/'stil.css').write_text(css.replace('FONT/','/font/').replace('IMG/','/img/'),'utf-8'); (CIK/'site.js').write_text(JS.replace('ROTA',''),'utf-8')
+    # Dosya değişince adresi de değişir: ziyaretçinin tarayıcısı eski kopyayı göstermez.
+    import hashlib
+    def surumle(m): f=CIK/m[1]; return f'/{m[1]}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}'
+    def sayfa_s(k,v): return re.sub(r'(?<=["\s])/((?:img/[\w.-]+|stil\.css|site\.js))(?=["\s])',surumle,sayfa(k,v))
+    for k,v in S.items(): f=CIK/('404.html' if k=='404' else (f'{k}/index.html' if k else 'index.html')); f.parent.mkdir(exist_ok=True); f.write_text(sayfa_s(k,v),'utf-8')
+    shutil.copy(K/'kaynak/favicon.svg',CIK/'favicon.svg')
     (CIK/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {D}/sitemap.xml\n')
     (CIK/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{D}/{k+"/" if k else ""}</loc><lastmod>{A["guncelleme"]}</lastmod></url>\n' for k in S if k!='404')+'</urlset>\n')
 if not ON:

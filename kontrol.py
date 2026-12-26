@@ -7,7 +7,7 @@ for f in sorted(Y.rglob('*.html')):
     h=f.read_text('utf-8'); ad=str(f.relative_to(Y))
     adres=re.findall(r'(?:href|src)="(/[^"]*)"',h)+[x.split()[0] for s in re.findall(r'srcset="([^"]+)"',h) for x in s.split(', ')]
     for u in adres:
-        t=Y/u.lstrip('/'); t=t/'index.html' if u.endswith('/') else t
+        u=u.split('?')[0]; t=Y/u.lstrip('/'); t=t/'index.html' if u.endswith('/') else t
         if not t.exists(): H.append(f'{ad}: kırık bağlantı {u}')
     for j in re.findall(r'ld\+json">(.*?)</script>',h,re.S):
         try: json.loads(j)
