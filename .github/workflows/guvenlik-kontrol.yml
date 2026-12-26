@@ -1,0 +1,32 @@
+name: Güvenlik kontrolü
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/guvenlik-kontrol.yml']
+
+permissions: {}
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Yalnızca okuma yapan dış kontrol
+        run: |
+          A=aryolas.com.tr
+          timeout 12 bash -c "</dev/tcp/$A/443" || { echo "SONUC ULASILAMADI"; exit 0; }
+          curl -sSI -m 20 https://$A/ | tr -d '\r' | sed 's/^/SONUC baslik /'
+          K() { echo "SONUC yol $1 $(curl -s -m 20 -o /tmp/g -w '%{http_code} %{content_type} %{size_download}' "https://$A/$1")"; }
+          for y in .git/config .env .htaccess guncelle.php aryolas/guncelle.php durum.json anahtar.txt surum.json aryolas-site.zip aryolas-yukle.zip public_html.zip yedek.zip backup.zip error_log web.config README.md ayarlar.json img/ font/ cgi-bin/ phpinfo.php info.php test.php index.php wp-login.php .well-known/security.txt; do K "$y"; done
+          echo "SONUC index-listesi $(curl -s -m 20 https://$A/img/ | grep -ci 'index of')"
+          echo "SONUC TRACE $(curl -s -m 15 -o /dev/null -w '%{http_code}' -X TRACE https://$A/)"
+          echo "SONUC PUT $(curl -s -m 15 -o /dev/null -w '%{http_code}' -X PUT -d x https://$A/deneme.txt)"
+          for v in tls1 tls1_1 tls1_2 tls1_3; do r=$(timeout 10 openssl s_client -connect $A:443 -servername $A -$v -cipher 'ALL:@SECLEVEL=0' </dev/null 2>/dev/null | grep -m1 -oE 'Cipher is .*'); echo "SONUC $v ${r:-yok}"; done
+          echo "SONUC sertifika $(timeout 10 openssl s_client -connect $A:443 -servername $A -verify_hostname $A </dev/null 2>/dev/null | grep -m1 'Verify return')"
+          echo "SONUC NS $(dig +short NS $A | sort | tr '\n' ' ')"
+          echo "SONUC CAA $(dig +short CAA $A | tr '\n' ' ')"
+          echo "SONUC DS $(dig +short DS $A | tr '\n' ' ')"
+          echo "SONUC DMARC $(dig +short TXT _dmarc.$A)"
+          for s in www mail webmail cpanel ftp autodiscover autoconfig whm webdisk test dev; do echo "SONUC alt $s $(dig +short $s.$A | tr '\n' ' ')"; done
