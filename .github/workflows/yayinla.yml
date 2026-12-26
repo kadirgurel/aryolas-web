@@ -47,7 +47,11 @@ jobs:
               except Exception as h: print('FTPS', 'sıkı' if kati else 'gevşek', type(h).__name__, h)
           PY
           [ -s k.der ] && openssl x509 -inform der -in k.der -noout -subject -issuer -enddate -ext subjectAltName
-          curl -sSI --max-time 15 https://aryolas.com.tr/ | head -8 || true
+          for kapi in 22 990 2222; do timeout 10 bash -c "</dev/tcp/$FTP_SUNUCU/$kapi" 2>/dev/null && echo "kapı $kapi açık" || echo "kapı $kapi kapalı"; done
+          timeout 8 bash -c "exec 3<>/dev/tcp/$FTP_SUNUCU/22; head -1 <&3" 2>/dev/null | sed 's/^/SSH: /' || true
+          for kapi in 443 2083; do echo "== TLS $kapi"; timeout 15 openssl s_client -connect "$FTP_SUNUCU:$kapi" -servername aryolas.com.tr </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -enddate -ext subjectAltName || true; done
+          curl -sSIk --max-time 15 https://aryolas.com.tr/ | head -6 || true
+          curl -sk --max-time 15 https://aryolas.com.tr/ | grep -io '<title>[^<]*' | head -1 || true
 
       - name: FTP şifresi girilmiş mi
         id: bilgi
