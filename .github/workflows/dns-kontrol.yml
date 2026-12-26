@@ -1,0 +1,26 @@
+name: DNS kayıtlarını göster
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dns-kontrol.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          A=aryolas.com.tr
+          for ns in ns1 ns2 ns11 ns12; do
+            s=$ns.guzelhosting.com
+            echo "SONUC $s SOA: $(dig +short +time=4 +tries=1 SOA $A @$s | head -1)"
+            dig +short +time=4 +tries=1 TXT $A @$s | sed "s/^/SONUC $s TXT: /"
+          done
+          for ad in $A.$A google-site-verification.$A www.$A @.$A; do dig +short +time=4 +tries=1 TXT "$ad" @ns1.guzelhosting.com | sed "s/^/SONUC yanlis yer ($ad): /"; done
+          dig +short TXT $A @8.8.8.8 | sed 's/^/SONUC Google DNS: /'
+          dig +short MX $A @8.8.8.8 | sed 's/^/SONUC MX: /'
